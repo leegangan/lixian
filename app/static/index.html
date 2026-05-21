@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCR 试卷评分系统</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <h1>试卷评分系统</h1>
+  <a class="active" data-page="exams">试卷管理</a>
+  <a data-page="grading">批改评分</a>
+  <a data-page="analysis">成绩分析</a>
+  <a data-page="prompts">提示词</a>
+</nav>
+
+<div class="container">
+
+  <!-- ═══════════════════ 试卷管理 ═══════════════════ -->
+  <div id="page-exams" class="page active">
+    <div class="card">
+      <h2 id="exam-form-title">创建试卷</h2>
+      <div class="form-group">
+        <label>考试名称</label>
+        <input id="exam-name" type="text" placeholder="如：2026期中英语">
+      </div>
+      <div class="row">
+        <div style="flex:1">
+          <label style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:5px;display:block">试卷图片（确定题目和分值）</label>
+          <div class="upload-zone" id="paper-upload-zone">
+            <div class="icon">&#x1F4C4;</div>
+            <p>上传试卷图片（支持多页）</p>
+            <input type="file" id="paper-file" accept="image/*" multiple style="display:none">
+            <div id="paper-previews" class="preview-grid"></div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <label style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:5px;display:block">答案图片（标准答案）</label>
+          <div class="upload-zone" id="key-upload-zone">
+            <div class="icon">&#x1F511;</div>
+            <p>上传答案图片（可选）</p>
+            <input type="file" id="key-file" accept="image/*" multiple style="display:none">
+            <div id="key-previews" class="preview-grid"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary hidden" id="btn-ocr-preview" style="margin-top:12px">AI 识别题目</button>
+      <div id="exam-questions-table" style="margin-top:16px"></div>
+      <button class="btn btn-primary hidden" id="btn-submit-exam" style="margin-top:12px">确认提交</button>
+      <button class="btn btn-outline hidden" id="btn-cancel-edit" style="margin-top:12px;margin-left:8px">取消编辑</button>
+    </div>
+
+    <div class="card">
+      <h2>已有试卷</h2>
+      <div id="exam-list"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ 批改评分 ═══════════════════ -->
+  <div id="page-grading" class="page">
+    <div class="card">
+      <h2>学生试卷评分</h2>
+      <div class="row">
+        <div class="form-group">
+          <label>选择试卷</label>
+          <select id="grade-exam-select"></select>
+        </div>
+        <div class="form-group">
+          <label>学生姓名</label>
+          <input id="grade-student-name" type="text" placeholder="可选">
+        </div>
+      </div>
+      <div class="upload-zone" id="grade-upload-zone">
+        <div class="icon">&#x1F4DD;</div>
+        <p>点击或拖拽上传学生答卷（支持多页）</p>
+        <input type="file" id="grade-file" accept="image/*" multiple style="display:none">
+        <div id="grade-previews" class="preview-grid"></div>
+      </div>
+      <button class="btn btn-primary" id="btn-submit-grade" style="margin-top:16px">开始评分</button>
+      <div id="grade-result"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ 成绩分析 ═══════════════════ -->
+  <div id="page-analysis" class="page">
+    <div class="card">
+      <h2>考试分析</h2>
+      <div class="row">
+        <div class="form-group">
+          <label>选择考试</label>
+          <select id="analysis-exam-select"></select>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-load-analysis">查看分析</button>
+    </div>
+
+    <div class="card">
+      <h2>学生进步追踪</h2>
+      <div class="row">
+        <div class="form-group">
+          <label>学生姓名</label>
+          <input id="progress-student-name" type="text" placeholder="输入学生姓名">
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-load-progress">追踪分析</button>
+      <div id="progress-content" style="margin-top:16px"></div>
+    </div>
+
+    <div id="analysis-content"></div>
+  </div>
+
+  <!-- ═══════════════════ 提示词管理 ═══════════════════ -->
+  <div id="page-prompts" class="page">
+    <div class="card">
+      <h2>提示词模板管理</h2>
+      <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px">
+        自定义各个场景的 AI 提示词。保存后自动使用自定义版本；删除后恢复默认。
+      </p>
+      <div id="prompts-list"></div>
+    </div>
+    <div id="prompt-editor"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="lightbox" id="lightbox">
+  <span class="close">&times;</span>
+  <img id="lightbox-img" src="">
+</div>
+
+<script src="/static/js/api.js"></script>
+<script src="/static/js/exams.js"></script>
+<script src="/static/js/grading.js"></script>
+<script src="/static/js/analysis.js"></script>
+<script src="/static/js/prompts.js"></script>
+<script>
+// Navigation
+document.querySelectorAll('.nav a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('.nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + a.dataset.page).classList.add('active');
+
+    if (a.dataset.page === 'exams') loadExamList();
+    if (a.dataset.page === 'grading') loadExamSelect();
+    if (a.dataset.page === 'analysis') loadAnalysisExamSelect();
+    if (a.dataset.page === 'prompts') loadPrompts();
+  });
+});
+
+// Init
+initExamPage();
+initGradingPage();
+initAnalysisPage();
+initPromptsPage();
+</script>
+</body>
+</html>

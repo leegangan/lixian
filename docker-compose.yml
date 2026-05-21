@@ -1,0 +1,10 @@
+services:
+  ocr-grading:
+    build: .
+    container_name: ocr-grading
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./data.db:/app/data.db
+    restart: unless-stopped

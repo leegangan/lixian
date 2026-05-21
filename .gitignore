@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+uploads/*
+!uploads/.gitkeep
+*.pyc
+.DS_Store
+.env
+data.db
+*_processed.png
+*_deskewed.png
