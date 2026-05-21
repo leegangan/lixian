@@ -8,3 +8,7 @@ uploads/*
 data.db
 *_processed.png
 *_deskewed.png
+logs/
+640*.webp
+640*.png
+.claude/settings.local.json
